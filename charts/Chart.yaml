@@ -1,0 +1,4 @@
+apiVersion: v2
+name: timeserver
+description: A Simple Helm Chart that exposes a timeserver deployment and service
+version: 0.1.0

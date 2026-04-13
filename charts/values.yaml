@@ -1,0 +1,49 @@
+replicaCount: 3
+
+image:
+  repository: docker.io/wdenniss/timeserver
+  tag: "5"
+
+strategy:
+  rollingUpdate:
+    maxSurge: 2
+    maxUnavailable: 1
+
+readinessProbe:
+  initialDelaySeconds: 15
+  periodSeconds: 30
+  httpGet:
+    path: /readyz
+    port: 80
+    scheme: HTTP
+  timeoutSeconds: 2
+  failureThreshold: 1
+  successThreshold: 1
+
+livenessProbe:
+  initialDelaySeconds: 30
+  periodSeconds: 30
+  httpGet:
+    path: /healthz
+    port: 80
+    scheme: HTTP
+  timeoutSeconds: 5
+  failureThreshold: 10
+  successThreshold: 1
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 250Mi
+
+service:
+  type: LoadBalancer
+  ports:
+    - port: 80
+      targetPort: 80
+      protocol: TCP
+
+secret:
+  name: SECRET_KEY   # env var name injected into the container
+  key: SECRET_KEY    # key within the k8s Secret data map
+  # value: ""        # must be provided at install time: --set secret.value=myvalue

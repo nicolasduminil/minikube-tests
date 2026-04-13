@@ -1,0 +1,33 @@
+apiVersion: apps/v1                                                                                                                                                                                                                       
+kind: Deployment                                                                                                                                                                                                                          
+metadata:                                                                                                                                                                                                                                 
+  name: {{ include "timeserver.fullname" . }}                                                                                                                                                                                             
+spec:                                        
+  replicas: {{ .Values.replicaCount }}
+  selector:                           
+    matchLabels:                                                                                                                                                                                                                          
+      {{- include "timeserver.selectorLabels" . | nindent 6 }}
+  strategy:                                                                                                                                                                                                                               
+    type: RollingUpdate
+    rollingUpdate:     
+      {{- toYaml .Values.strategy.rollingUpdate | nindent 6 }}
+  template:                                                   
+    metadata:                                                                                                                                                                                                                             
+      labels:
+        {{- include "timeserver.selectorLabels" . | nindent 8 }}                                                                                                                                                                          
+    spec:                                                       
+      containers:
+      - name: {{ .Chart.Name }}
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+        readinessProbe:                                                                                                                                                                                                                   
+          {{- toYaml .Values.readinessProbe | nindent 10 }}
+        livenessProbe:                                                                                                                                                                                                                    
+          {{- toYaml .Values.livenessProbe | nindent 10 }}                                                                                                                                                                                
+        resources:                                        
+          {{- toYaml .Values.resources | nindent 10 }}
+        env:
+        - name: {{ .Values.secret.name }}
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "timeserver.fullname" . }}-secret
+              key: {{ .Values.secret.key }}
